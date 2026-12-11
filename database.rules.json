@@ -1,0 +1,45 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[a-z0-9]{8}$/)",
+        ".write": "$room.matches(/^[a-z0-9]{8}$/) && newData.exists() && (data.exists() || newData.child('source').exists())",
+        "source": {
+          ".validate": "newData.hasChildren(['kind', 'id']) && (!data.exists() || (data.child('kind').val() === newData.child('kind').val() && data.child('id').val() === newData.child('id').val()))",
+          "kind": { ".validate": "newData.val() === 'youtube' || newData.val() === 'twitch'" },
+          "id": { ".validate": "newData.isString() && newData.val().length <= 32" },
+          "$other": { ".validate": false }
+        },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "mode": { ".validate": "newData.val() === 'host' || newData.val() === 'free'" },
+        "hostId": { ".validate": "newData.isString() && newData.val().length <= 16" },
+        "ref": {
+          ".validate": "newData.hasChildren(['t', 'at', 'playing'])",
+          "t": { ".validate": "newData.isNumber()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "playing": { ".validate": "newData.isBoolean()" },
+          "by": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "$other": { ".validate": false }
+        },
+        "members": {
+          "$cid": {
+            ".validate": "$cid.matches(/^c[a-z0-9]{1,15}$/) && newData.hasChild('name')",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "t": { ".validate": "newData.isNumber()" },
+            "at": { ".validate": "newData.isNumber()" },
+            "playing": { ".validate": "newData.isBoolean()" },
+            "fine": { ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 10" },
+            "lat": { ".validate": "newData.isNumber()" },
+            "clock": { ".validate": "newData.isNumber()" },
+            "status": { ".validate": "newData.isString() && newData.val().length <= 16" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
