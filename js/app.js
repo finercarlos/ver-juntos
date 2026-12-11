@@ -261,6 +261,8 @@ function manualTarget(now) {
 // El anfitrión publica su punto cuando cambia (pausa, salto, botones) y cada 10 s.
 function hostTick(now) {
   if (ctrl.correcting) ctrl.release();
+  // Con la pestaña oculta o el móvil bloqueado el navegador para el vídeo: eso no es una pausa del anfitrión.
+  if (document.hidden) return;
   const st = player.state();
   lastStatus = 'host';
   if (st === 'buffering' || st === 'unstarted') return;
@@ -364,6 +366,12 @@ function onVisibility() {
   userPaused = false;
   if (mode() === 'host' && !amHost() && !roomPlaying()) return;
   if (isTwitch()) { player.play(); return; }
+  if (amHost()) {   // la sala ha seguido sin ti: vuelve al punto por el que va
+    const now = serverNow();
+    if (R.ref && R.ref.playing) { manual = { base: predict(R.ref.t, R.ref.at, true, now), at: now, until: now + 20000 }; ctrl.release(); }
+    player.play();
+    return;
+  }
   const st = player.state();
   const wasStopped = st === 'paused' || st === 'ended' || st === 'unstarted' || st === 'cued';
   if (wasStopped) player.play();
@@ -502,7 +510,7 @@ const STATUS_TEXT = {
   loading: 'Cargando…', starting: 'Arrancando…', buffering: 'Cargando vídeo…', waiting: 'Esperando al anfitrión…',
   'paused-room': 'En pausa: el anfitrión ha parado', 'user-paused': 'En pausa',
   error: 'No se puede reproducir',
-  ad: 'Anuncio de YouTube. Cuando acabe, te pondrás en el punto de los demás solo.',
+  ad: 'Anuncio de YouTube. Si sale «Saltar», púlsalo. Al acabar, te pondrás en el punto de los demás solo.',
   unreachable: 'No llegas al punto del anfitrión: tu vídeo aún no lo tiene. Pídele que retrase unos segundos.',
 };
 
