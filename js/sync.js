@@ -58,15 +58,16 @@ export class Controller {
 
     // Aprende el adelanto del salto a partir del resultado del anterior.
     if (this.check && now >= this.check) {
-      if (Math.abs(err) < 3) this.lead = Math.min(1.5, Math.max(0, this.lead - err * 0.7));
+      // Si la conexión es lenta el salto tarda segundos en cargar y se queda atrás: se salta más adelante la próxima vez.
+      if (Math.abs(err) < 15) this.lead = Math.min(12, Math.max(0, this.lead - err * 0.9));
       this.check = null;
     }
     if (now < this.cooldownUntil) return 'adjusting';
 
     const a = Math.abs(err);
     if (a > SEEK_ABOVE && now > this.giveUpUntil) {
-      this.seeks = this.seeks.filter(t => now - t < 20000);
-      if (this.seeks.length >= 3) {
+      this.seeks = this.seeks.filter(t => now - t < 45000);
+      if (this.seeks.length >= 4) {
         // Tres saltos seguidos sin llegar: probablemente el punto no está disponible para este reproductor.
         this.giveUpUntil = now + 15000; this.seeks = [];
         p.setRate(1);
