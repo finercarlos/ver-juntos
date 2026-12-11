@@ -190,7 +190,7 @@ function roomPos(now = serverNow()) {
     return predict(R.ref.t, R.ref.at, !!R.ref.playing, now);
   }
   const xs = Object.entries(members())
-    .filter(([id, m]) => (id === me ? player.ready : fresh(m, now) && m.playing))
+    .filter(([id, m]) => (id === me ? player.playing() : fresh(m, now) && m.playing))
     .map(([id, m]) => (id === me ? player.pos() - fine : memberRoomPos(m, now)))
     .filter(v => v != null);
   return median(xs);
@@ -210,6 +210,7 @@ function tick() {
   if (!player || !player.ready || !R) return;
   const now = serverNow();
   if (isTwitch()) { lastStatus = player.playing() ? 'ok' : player.state(); return; }
+  if (player.inAd()) { lastStatus = 'ad'; return; }   // al acabar el anuncio se ajusta solo
 
   // Objetivo manual (botones, "Ir a" o "Ir con"): manda hasta que se alcanza.
   if (manual) {
@@ -278,6 +279,7 @@ function publishMe() {
   const now = serverNow();
   const data = { at: now, playing: player.playing(), fine, status: lastStatus };
   if (isTwitch()) data.lat = player.latency();
+  else if (player.inAd()) data.status = 'ad';
   else data.t = player.pos();
   const c = player.clockMs();
   if (c) data.clock = c;
@@ -500,6 +502,7 @@ const STATUS_TEXT = {
   loading: 'Cargando…', starting: 'Arrancando…', buffering: 'Cargando vídeo…', waiting: 'Esperando al anfitrión…',
   'paused-room': 'En pausa: el anfitrión ha parado', 'user-paused': 'En pausa',
   error: 'No se puede reproducir',
+  ad: 'Anuncio de YouTube. Cuando acabe, te pondrás en el punto de los demás solo.',
   unreachable: 'No llegas al punto del anfitrión: tu vídeo aún no lo tiene. Pídele que retrase unos segundos.',
 };
 
@@ -528,6 +531,11 @@ function renderClock() {
     return;
   }
 
+  if (player.inAd()) {
+    clockEl.textContent = 'Anuncio'; sub.textContent = '';
+    state.textContent = STATUS_TEXT.ad; state.className = 'sync-state';
+    return;
+  }
   const pos = player.pos();
   clockEl.textContent = player.ready ? formatTime(pos, 1) : '--:--';
   const c = player.clockMs();
@@ -591,7 +599,8 @@ function renderPeople() {
     } else {
       const playing = isMe ? player.playing() : m.playing;
       const p = isMe ? player.pos() - fine : memberRoomPos(m, now);
-      if (p == null || (isMe && !player.ready)) meta = 'Cargando…';
+      if (isMe ? player.inAd() : m.status === 'ad') meta = 'Viendo un anuncio';
+      else if (p == null || (isMe && !player.ready)) meta = 'Cargando…';
       else {
         const d = rp != null ? p - rp : 0;
         const pt = formatTime(p + (isMe ? fine : m.fine || 0));

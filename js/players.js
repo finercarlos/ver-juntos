@@ -48,6 +48,8 @@ export class YouTubePlayer {
   }
   state() { return this.ready ? (YT_STATE[this.p.getPlayerState()] || 'unknown') : 'unstarted'; }
   playing() { return this.state() === 'playing'; }
+  // Durante un anuncio YouTube da estado «sin empezar» pero el tiempo avanza (es el del anuncio).
+  inAd() { return this.ready && this.p.getPlayerState() === -1 && this.pos() > 0; }
   isLive() { try { return !!this.p.getVideoData().isLive; } catch { return false; } }
   title() { try { return this.p.getVideoData().title || ''; } catch { return ''; } }
   play() { this.ready && this.p.playVideo(); }
@@ -87,6 +89,7 @@ export class TwitchPlayer {
   clockMs() { return null; }
   state() { if (!this.ready) return 'unstarted'; return this.p.isPaused() ? (this._state === 'offline' ? 'offline' : 'paused') : 'playing'; }
   playing() { return this.state() === 'playing'; }
+  inAd() { return false; }
   isLive() { return true; }
   title() { return ''; }
   play() { this.ready && this.p.play(); }
