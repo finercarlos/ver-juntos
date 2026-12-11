@@ -95,9 +95,10 @@ Si al abrir la página sale «Falta configurar la base de datos», revisa el pas
 > 1. Abre el enlace de la sala y escribe tu nombre.
 > 2. El vídeo empieza sin sonido: pulsa **Activar sonido** (o el altavoz del vídeo).
 > 3. Si dice **Sincronizado** en verde, estás en el mismo segundo que los demás.
-> 4. Volumen, calidad y subtítulos los cambias en el propio vídeo: solo te afectan a ti.
-> 5. Si notas que vas un pelín antes o después que el resto, toca **Ajuste fino** (+ o −).
-> 6. En el móvil, si bloqueas la pantalla o cambias de app, al volver se pone en su sitio solo. Si te pide «Toca para seguir viendo sincronizado», tócalo.
+> 4. Al entrar, YouTube puede poner anuncios. Si sale **Saltar**, púlsalo. Al acabar, el vídeo se pone solo en el punto de los demás.
+> 5. Volumen, calidad y subtítulos los cambias en el propio vídeo: solo te afectan a ti.
+> 6. Si notas que vas un pelín antes o después que el resto, toca **Ajuste fino** (+ o −).
+> 7. En el móvil, si bloqueas la pantalla o cambias de app, al volver se pone en su sitio solo. Si te pide «Toca para seguir viendo sincronizado», tócalo.
 
 ---
 
@@ -122,6 +123,8 @@ Límites que conviene saber:
 - **No se puede ir por delante del directo.** Si alguien entra más tarde, su vídeo suele empezar más cerca del directo que el de los demás, y la página lo retrasa. Al revés (adelantarse más allá de lo emitido) es imposible, y la página lo avisa.
 - **Directos sin «rebobinar».** Algunos canales desactivan volver atrás en sus directos. Ahí los saltos hacia atrás no funcionan.
 - **Algunos vídeos no se pueden insertar** en otras páginas porque su dueño lo prohíbe. La página lo avisa.
+- **Anuncios:** YouTube puede poner anuncios a cada uno al entrar (en las pruebas salieron hasta 3 seguidos). Mientras tanto la página muestra «Anuncio» y no cuenta ese tiempo. Al acabar se sincroniza sola.
+- **Si el anfitrión bloquea el móvil o cambia de pestaña,** la sala sigue sin él, y al volver su vídeo se pone en el punto por el que va la sala. Para parar a todos, el anfitrión tiene que pulsar pausa en el vídeo.
 - **Móviles:** el navegador obliga a empezar sin sonido y para el vídeo al bloquear la pantalla. Al volver, la página lo reanuda y lo pone en su sitio. Si el navegador no lo permite (pasa en iPhone), muestra un botón para tocar.
 - La precisión depende de que el reproductor informe bien de su posición. Si en algún dispositivo concreto se nota un desfase fijo, para eso está el **ajuste fino**.
 
