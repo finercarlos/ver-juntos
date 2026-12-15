@@ -8,6 +8,7 @@ Una página para ver un directo de YouTube (o Twitch) con amigos, **cada uno en 
 - **Modo libre:** cada uno se ajusta a mano y puede pulsar «Ir con…» junto al nombre de otra persona.
 - Cronómetro grande, botones de ±0,5 / ±1 / ±5 / ±30 s, «Ir a» un tiempo exacto y un ajuste fino personal.
 - Tema claro y oscuro (sigue al sistema o se elige con el botón de arriba a la derecha).
+- Movimiento suave con [Motion](https://motion.dev): avisos con rebote, aviso cuando alguien entra, punto de estado que late cuando vas sincronizado. Si Motion no carga o el sistema pide «reducir movimiento», la página funciona igual, sin animaciones.
 
 Todo es gratis: la página se publica en **GitHub Pages** y las salas se guardan en **Firebase** (plan gratuito).
 

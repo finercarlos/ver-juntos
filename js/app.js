@@ -2,6 +2,7 @@ import { parseSource, sourceLabel } from './sources.js';
 import { YouTubePlayer, TwitchPlayer } from './players.js';
 import { Controller, predict, median, parseTime, formatTime, formatDelta, SYNC_OK } from './sync.js';
 import { initDb, serverNow, newRoomId, createRoom, getRoomSource, RoomConn, onConnectedChange } from './room.js';
+import { fx } from './fx.js';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -31,11 +32,18 @@ $('themeBtn').onclick = () => {
 let toastTimer;
 function toast(msg) {
   const el = $('toast'); el.textContent = msg; el.hidden = false;
-  requestAnimationFrame(() => el.classList.add('show'));
+  requestAnimationFrame(() => { el.classList.add('show'); fx.pop(el, { y: 16, scale: 0.9 }); });
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.classList.remove('show'); setTimeout(() => (el.hidden = true), 250); }, 2200);
 }
-function show(screen) { for (const id of ['home', 'join', 'fatal', 'room']) $(id).hidden = id !== screen; }
+function show(screen) {
+  for (const id of ['home', 'join', 'fatal', 'room']) $(id).hidden = id !== screen;
+  fx.enter($(screen));
+}
+// «Sincronizado» se asienta con un pequeño rebote cada vez que se consigue.
+fx.onClass($('syncState'), (now, prev) => {
+  if (/\bok\b/.test(now) && !/\bok\b/.test(prev)) fx.pop($('syncState'), { y: 4, scale: 0.97 });
+});
 function fatal(title, text) { $('fatalTitle').textContent = title; $('fatalText').textContent = text; show('fatal'); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -572,6 +580,7 @@ function renderClock() {
 }
 
 const personEls = new Map();
+let peopleSeen = false; // tras la primera lista, las personas nuevas se anuncian
 function renderPeople() {
   if (!R) return;
   const now = serverNow();
@@ -589,6 +598,10 @@ function renderPeople() {
       li = document.createElement('li');
       li.innerHTML = '<span class="dot"></span><div class="who"><span class="name"></span><span class="meta"></span></div><span class="act"></span>';
       personEls.set(id, li);
+      if (peopleSeen) {
+        fx.pop(li, { y: 6, scale: 0.96 });
+        if (id !== me) toast(`${m.name} ha entrado`);
+      }
     }
     if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
 
@@ -621,7 +634,8 @@ function renderPeople() {
     }
     if (isHost) meta = 'Anfitrión · ' + meta;
     li.querySelector('.meta').textContent = meta;
-    li.querySelector('.dot').className = 'dot ' + dot;
+    const dotEl = li.querySelector('.dot');
+    if (dotEl.className !== 'dot ' + dot) { dotEl.className = 'dot ' + dot; if (peopleSeen) fx.ping(dotEl); }
 
     let act = '';
     if (!isMe && !isTwitch() && mode() === 'free' && fresh(m, now) && m.playing) act = `<button class="btn-plain" data-act="follow" data-id="${id}">Ir con ${esc(m.name)}</button>`;
@@ -629,4 +643,5 @@ function renderPeople() {
     const actEl = li.querySelector('.act');
     if (actEl.dataset.html !== act) { actEl.innerHTML = act; actEl.dataset.html = act; }
   });
+  if (ids.length) peopleSeen = true;
 }
