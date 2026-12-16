@@ -1,6 +1,6 @@
 import { parseSource, sourceLabel } from './sources.js';
 import { YouTubePlayer, TwitchPlayer } from './players.js';
-import { Controller, predict, median, parseTime, formatTime, formatDelta, SYNC_OK } from './sync.js';
+import { Controller, PROFILES, predict, median, parseTime, formatTime, formatDelta, SYNC_OK } from './sync.js';
 import { initDb, serverNow, newRoomId, createRoom, getRoomSource, RoomConn, onConnectedChange } from './room.js';
 import { fx } from './fx.js';
 
@@ -9,6 +9,10 @@ const store = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
 };
+
+const MOBILE = matchMedia('(pointer: coarse)').matches;
+const PROFILE = MOBILE ? PROFILES.mobile : PROFILES.desktop;
+const DEBUG = new URLSearchParams(location.search).has('debug');
 
 // ---------- Tema ----------
 const THEMES = ['auto', 'light', 'dark'];
@@ -163,20 +167,21 @@ function enterRoom(id, source, name) {
     onState: onPlayerState,
     onError: onPlayerError,
   });
-  ctrl = new Controller(player);
+  ctrl = new Controller(player, PROFILE);
   window.__vj = { get player() { return player; }, get R() { return R; }, roomPos, me, get ctrl() { return ctrl; }, get status() { return lastStatus; } };
 
   setupControls();
   updateFine();
   setInterval(tick, 250);
   setInterval(publishMe, 1000);
-  setInterval(renderClock, 100);
+  setInterval(renderClock, MOBILE ? 250 : 100);
+  if (DEBUG) setupDebug();
   setInterval(renderPeople, 1000);
   document.addEventListener('visibilitychange', onVisibility);
 }
 
 function copyLink() {
-  const url = location.href;
+  const url = `${location.origin}${location.pathname}?sala=${conn.id}`;
   const done = () => toast('Enlace copiado. Pégalo en Discord.');
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => prompt('Copia este enlace:', url));
   else prompt('Copia este enlace:', url);
@@ -278,7 +283,7 @@ function hostTick(now) {
   const cur = player.pos() - fine;
   const expected = hostLast ? predict(hostLast.t, hostLast.at, hostLast.playing, now) : null;
   const refMine = R.ref && R.ref.by === me;
-  if (!hostLast || !refMine || playing !== hostLast.playing || Math.abs(cur - expected) > 0.15 || now - hostLast.at > 5000) {
+  if (!hostLast || !refMine || playing !== hostLast.playing || Math.abs(cur - expected) > PROFILE.hostDrift || now - hostLast.at > 5000) {
     hostLast = { t: cur, at: now, playing };
     conn.setRef(hostLast);
   }
@@ -294,6 +299,26 @@ function publishMe() {
   const c = player.clockMs();
   if (c) data.clock = c;
   conn.updateMe(data);
+}
+
+// ---------- Diagnóstico (añadiendo &debug a la dirección de la sala) ----------
+function setupDebug() {
+  const log = [`${navigator.userAgent} | perfil ${MOBILE ? 'móvil' : 'escritorio'}`];
+  const box = document.createElement('div');
+  box.className = 'debug';
+  box.innerHTML = '<button class="btn-plain">Copiar diagnóstico</button><pre></pre>';
+  $('notice').after(box);
+  const pre = box.querySelector('pre');
+  box.querySelector('button').onclick = () => {
+    navigator.clipboard.writeText(log.join('\n')).then(() => toast('Diagnóstico copiado'), () => toast('No se ha podido copiar'));
+  };
+  const n = (v, d = 2) => (v == null ? '-' : v.toFixed(d));
+  setInterval(() => {
+    if (!player.ready) return;
+    log.push(`${new Date().toLocaleTimeString('es-ES')} ${amHost() ? 'anf' : mode()} ${player.state()} ${lastStatus} pos=${n(player.pos())} err=${n(ctrl.lastErr)} vel=${ctrl.player.rate()}/${player.realRate()} adelanto=${n(ctrl.lead)}${ctrl.noRate ? ' sin-velocidad' : ''}`);
+    if (log.length > 301) log.splice(1, 1);
+    pre.textContent = log.slice(-6).join('\n');
+  }, 1000);
 }
 
 // ---------- Cambios en la sala ----------

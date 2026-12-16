@@ -197,6 +197,14 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.025
   70%, 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--ok) 0%, transparent); }
 }
 
+.debug { margin-top: 14px; }
+.debug pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--text-2); }
+
+/* En pantallas táctiles no hay desenfoque: gasta batería y compite con el vídeo. */
+@media (pointer: coarse) {
+  .glass { background: var(--surface); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
 /* Móvil y tabletas: todo en una columna, el vídeo arriba. */
 @media (max-width: 900px) {
   .room { grid-template-columns: 1fr; gap: 18px; padding-top: 0; padding-left: 0; padding-right: 0; }

@@ -57,6 +57,7 @@ export class YouTubePlayer {
   seek(t) { this.ready && this.p.seekTo(Math.max(0, t), true); }
   setRate(r) { if (this.ready && r !== this._rate) { this._rate = r; this.p.setPlaybackRate(r); } }
   rate() { return this._rate; }
+  realRate() { try { return this.p.getPlaybackRate(); } catch { return null; } }
   muted() { return this.ready ? this.p.isMuted() : true; }
   unmute() { if (this.ready) { this.p.unMute(); if (this.p.getVolume() === 0) this.p.setVolume(50); } }
   latency() { return null; }
@@ -97,6 +98,7 @@ export class TwitchPlayer {
   seek() {}
   setRate() {}
   rate() { return 1; }
+  realRate() { return 1; }
   muted() { return this.ready ? this.p.getMuted() : true; }
   unmute() { if (this.ready) { this.p.setMuted(false); if (this.p.getVolume() === 0) this.p.setVolume(0.5); } }
   // Segundos de retraso respecto a lo que emite el streamer.
