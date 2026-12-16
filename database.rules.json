@@ -2,6 +2,25 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "screens": {
+      "$room": {
+        ".read": "$room.matches(/^[a-z0-9]{8}$/)",
+        ".write": "$room.matches(/^[a-z0-9]{8}$/)",
+        "live": { ".validate": "newData.isBoolean()" },
+        "viewers": {
+          "$v": {
+            ".validate": "$v.matches(/^c[a-z0-9]{1,15}$/)",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "offer": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "answer": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "fromHost": { "$c": { ".validate": "newData.hasChild('candidate')" } },
+            "fromViewer": { "$c": { ".validate": "newData.hasChild('candidate')" } },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$room": {
         ".read": "$room.matches(/^[a-z0-9]{8}$/)",

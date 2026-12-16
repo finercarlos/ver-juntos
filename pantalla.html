@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Compartir pantalla · Ver juntos</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .share { max-width: 1100px; margin: 0 auto; padding: 20px 16px; display: grid; gap: 14px; }
+    .share video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .row input[type=range] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+    .row input[type=text], .row select { height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 0 14px; font-size: 16px; }
+    .stats { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="bar glass"><a class="brand" href="./"><img src="img/favicon.svg" alt="" width="26" height="26">Ver juntos</a></header>
+  <main class="share">
+    <video id="video" autoplay playsinline muted></video>
+
+    <div id="hostBox" class="row" hidden>
+      <select id="quality" aria-label="Calidad">
+        <option value="1080,60,8">1080p · 60 fps</option>
+        <option value="1080,30,6">1080p · 30 fps</option>
+        <option value="720,60,4">720p · 60 fps (subida lenta)</option>
+      </select>
+      <button id="shareBtn" class="btn-primary">Compartir pantalla</button>
+      <button id="copyBtn" class="btn-plain" hidden>Copiar enlace</button>
+    </div>
+
+    <form id="joinBox" class="row" hidden>
+      <input id="name" type="text" maxlength="24" placeholder="Tu nombre" required>
+      <button class="btn-primary" type="submit">Ver la pantalla</button>
+    </form>
+
+    <div id="volBox" class="row" hidden>
+      <label for="vol">Volumen</label>
+      <input id="vol" type="range" min="0" max="500" step="5" value="100">
+      <output id="volOut">100 %</output>
+      <button id="fullBtn" class="btn-plain">Pantalla completa</button>
+    </div>
+
+    <p id="status" class="sync-state"></p>
+    <p id="stats" class="stats"></p>
+  </main>
+  <footer class="credit">© 2026 · made by FINER</footer>
+  <script type="module" src="js/screen.js"></script>
+</body>
+</html>
