@@ -66,7 +66,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   height: 52px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   border-width: 0 0 1px;
 }
-.brand { font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand img { display: block; }
+
+/* Firma al pie: se queda abajo aunque la página tenga poco contenido. */
+body { display: flex; flex-direction: column; }
+body > main { width: 100%; }
+.credit { margin-top: auto; padding: 24px 16px max(18px, env(safe-area-inset-bottom)); text-align: center; font-size: 13px; color: var(--text-2); }
 .bar-actions { display: flex; align-items: center; gap: 6px; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 svg .fill { fill: currentColor; stroke: none; }

@@ -72,7 +72,7 @@ Las reglas deciden qué se puede hacer en la base de datos: impiden que alguien 
 3. Nombre: `ver-juntos`. Déjalo en **Public** (GitHub Pages gratis solo funciona con repositorios públicos). Pulsa **Create repository**.
 4. En la página del repositorio vacío pulsa el enlace **uploading an existing file**.
 5. Abre esta carpeta en el Finder (o el Explorador de Windows), selecciona **todo menos la carpeta `node_modules`** y arrástralo a la ventana del navegador.
-   Lo imprescindible es `index.html` y las carpetas `css` y `js`. Lo demás (`prototipo`, `herramientas`…) son pruebas y no molesta.
+   Lo imprescindible es `index.html`, `manifest.webmanifest` y las carpetas `css`, `js` e `img`. Lo demás (`prototipo`, `herramientas`…) son pruebas y no molesta.
 6. Espera a que se suban los archivos y pulsa **Commit changes**.
 7. Ve a **Settings** (arriba) y luego a **Pages** (menú de la izquierda).
 8. En «Build and deployment», en **Source** elige **Deploy from a branch**. En **Branch** elige **main** y la carpeta **/ (root)**. Pulsa **Save**.
@@ -180,3 +180,7 @@ Estructura:
 | `js/sources.js` | Lectura de enlaces de YouTube y Twitch |
 | `database.rules.json` | Reglas de seguridad de la base de datos |
 | `prototipo/` | Pruebas de medición previas y sus resultados |
+
+---
+
+© 2026 · made by FINER

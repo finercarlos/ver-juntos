@@ -7,7 +7,23 @@
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Ver juntos</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a84ff'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Ver juntos">
+  <meta name="author" content="FINER">
+  <meta name="description" content="Directos y vídeos a la vez, cada uno en su pantalla.">
+  <!-- Vista previa al pegar el enlace (Discord, WhatsApp, iMessage…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ver juntos">
+  <meta property="og:title" content="Ver juntos">
+  <meta property="og:description" content="Directos y vídeos a la vez, cada uno en su pantalla.">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:image" content="https://finercarlos.github.io/ver-juntos/img/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de Ver juntos">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     // Aplica el tema guardado antes de pintar, para que no parpadee.
     try { const t = localStorage.getItem('vj.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -16,7 +32,7 @@
 </head>
 <body>
   <header class="bar glass">
-    <a class="brand" href="./">Ver juntos</a>
+    <a class="brand" href="./"><img src="img/favicon.svg" alt="" width="26" height="26">Ver juntos</a>
     <div class="bar-actions">
       <button id="copyLink" class="btn-plain" aria-label="Copiar enlace de la sala" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
@@ -134,6 +150,8 @@
       </div>
     </aside>
   </main>
+
+  <footer class="credit">© 2026 · made by FINER</footer>
 
   <div id="toast" class="toast glass" role="status" hidden></div>
 
