@@ -64,19 +64,29 @@ export class YouTubePlayer {
 }
 
 export class TwitchPlayer {
-  constructor(el, channel, { onReady, onState, onError } = {}) {
+  // `id` es el canal (directo) o «v:123456» (vídeo grabado, que sí permite elegir el segundo).
+  constructor(el, id, { onReady, onState, onError } = {}) {
     this.kind = 'twitch';
-    this.canSeek = false;
+    this.vod = id.startsWith('v:');
+    this.canSeek = this.vod;
+    this.noRate = true;       // el reproductor de Twitch no deja cambiar la velocidad
+    this.started = !this.vod; // en móvil un vídeo grabado no arranca hasta que se toca
+    const channel = this.vod ? undefined : id;
     this.ready = false;
     this.channel = channel;
     this._state = 'unstarted';
     loadScript('https://player.twitch.tv/js/embed/v1.js', () => window.Twitch && window.Twitch.Player)
       .then(() => {
         this.p = new Twitch.Player(el, {
-          channel, width: '100%', height: '100%', parent: [location.hostname], autoplay: true, muted: true,
+          ...(this.vod ? { video: id.slice(2) } : { channel }),
+          width: '100%', height: '100%', parent: [location.hostname], autoplay: true, muted: true,
         });
         const P = Twitch.Player;
-        this.p.addEventListener(P.READY, () => { this.ready = true; onReady && onReady(); });
+        this.p.addEventListener(P.READY, () => {
+          this.ready = true;
+          if (this.vod) setInterval(() => this.pos(), 100);   // para pillar cada actualización en cuanto llega
+          onReady && onReady();
+        });
         const set = s => () => { this._state = s; onState && onState(s); };
         this.p.addEventListener(P.PLAYING, set('playing'));
         this.p.addEventListener(P.PAUSE, set('paused'));
@@ -86,16 +96,24 @@ export class TwitchPlayer {
       })
       .catch(err => onError && onError(err.message));
   }
-  pos() { return null; }
+  // Twitch solo actualiza la posición una vez por segundo: entre medias se calcula con el reloj.
+  pos() {
+    if (!this.vod) return null;
+    if (!this.ready) return 0;
+    const raw = this.p.getCurrentTime() || 0, now = performance.now();
+    if (raw > 0.8) this.started = true;
+    if (raw !== this._raw || this.p.isPaused()) { this._raw = raw; this._rawAt = now; }
+    return raw + Math.min(1.2, (now - this._rawAt) / 1000);
+  }
   clockMs() { return null; }
   state() { if (!this.ready) return 'unstarted'; return this.p.isPaused() ? (this._state === 'offline' ? 'offline' : 'paused') : 'playing'; }
   playing() { return this.state() === 'playing'; }
   inAd() { return false; }
-  isLive() { return true; }
+  isLive() { return !this.vod; }
   title() { return ''; }
   play() { this.ready && this.p.play(); }
   pause() { this.ready && this.p.pause(); }
-  seek() {}
+  seek(t) { if (this.vod && this.ready) this.p.seek(Math.max(0, t)); }
   setRate() {}
   rate() { return 1; }
   realRate() { return 1; }

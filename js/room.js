@@ -49,7 +49,8 @@ export function newRoomId() {
 export async function createRoom(id, source, hostId) {
   await set(ref(db, `rooms/${id}`), {
     source, createdAt: serverTimestamp(),
-    mode: source.kind === 'twitch' ? 'free' : 'host',
+    // Solo el directo de Twitch se queda en libre: un vídeo grabado (id «v:…») sí se puede sincronizar.
+    mode: source.kind === 'twitch' && !source.id.startsWith('v:') ? 'free' : 'host',
     hostId,
   });
 }

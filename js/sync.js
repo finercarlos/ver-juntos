@@ -42,7 +42,7 @@ export class Controller {
     this.errs = [];          // últimas medidas del desfase
     this.probe = null;       // comprobación de que la velocidad hace efecto
     this.rateFails = 0;
-    this.noRate = false;
+    this.noRate = !!player.noRate;
     this.lead = 0.15;        // cuánto adelantar el salto para compensar lo que tarda en cargar
     this.cooldownUntil = 0;
     this.check = null;       // revisión del salto para aprender el adelanto

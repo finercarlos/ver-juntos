@@ -1,4 +1,4 @@
-import { parseSource, sourceLabel } from './sources.js';
+import { parseSource, sourceLabel, isTwitchVod } from './sources.js';
 import { YouTubePlayer, TwitchPlayer } from './players.js';
 import { Controller, PROFILES, predict, median, parseTime, formatTime, formatDelta, SYNC_OK } from './sync.js';
 import { initDb, serverNow, newRoomId, createRoom, getRoomSource, RoomConn, onConnectedChange } from './room.js';
@@ -135,7 +135,8 @@ let lastHostId = null;
 let connectedNow = true;
 let joinedAligned = false; // ya se ha colocado con los demás al entrar
 
-const isTwitch = () => src.kind === 'twitch';
+// «isTwitch» es solo el directo: un vídeo grabado de Twitch se sincroniza igual que YouTube.
+const isTwitch = () => src.kind === 'twitch' && !isTwitchVod(src);
 const mode = () => (isTwitch() ? 'free' : (R && R.mode) || 'host');
 const amHost = () => mode() === 'host' && R && R.hostId === me;
 const members = () => (R && R.members) || {};
@@ -161,7 +162,7 @@ function enterRoom(id, source, name) {
     setNotice(ok ? '' : 'Se ha perdido la conexión con la sala. Reintentando…');
   });
 
-  const Player = isTwitch() ? TwitchPlayer : YouTubePlayer;
+  const Player = src.kind === 'twitch' ? TwitchPlayer : YouTubePlayer;
   player = new Player('player', source.id, {
     onReady: () => { setTimeout(checkSound, 1500); },
     onState: onPlayerState,
@@ -218,12 +219,16 @@ function roomLatency(now = serverNow()) {
   return median(xs);
 }
 
+const notStarted = () => player.started === false;
+
 // ---------- Bucle principal ----------
 function tick() {
   if (!player || !player.ready || !R) return;
   const now = serverNow();
   if (isTwitch()) { lastStatus = player.playing() ? 'ok' : player.state(); return; }
   if (player.inAd()) { lastStatus = 'ad'; return; }   // al acabar el anuncio se ajusta solo
+  // Hasta que no arranca no se le puede mover (ni publicar su 0:00 como punto de la sala).
+  if (notStarted()) { lastStatus = 'tap-play'; return; }
 
   // Objetivo manual (botones, "Ir a" o "Ir con"): manda hasta que se alcanza.
   if (manual) {
@@ -234,7 +239,7 @@ function tick() {
       lastStatus = st === 'ok' ? 'adjusting' : st;
       if (st === 'unreachable') {   // no se puede ir por delante del directo
         manual = null; ctrl.release();
-        toast('Ya estás en lo más reciente del directo: no se puede adelantar más');
+        toast(player.isLive() ? 'Ya estás en lo más reciente del directo: no se puede adelantar más' : 'No se puede ir a ese punto del vídeo');
         return;
       }
       if (Math.abs(ctrl.lastErr) < 0.06 && st === 'ok') { manual = null; ctrl.release(); }
@@ -275,7 +280,7 @@ function manualTarget(now) {
 function hostTick(now) {
   if (ctrl.correcting) ctrl.release();
   // Con la pestaña oculta o el móvil bloqueado el navegador para el vídeo: eso no es una pausa del anfitrión.
-  if (document.hidden) return;
+  if (document.hidden || notStarted()) return;
   const st = player.state();
   lastStatus = 'host';
   if (st === 'buffering' || st === 'unstarted') return;
@@ -295,6 +300,7 @@ function publishMe() {
   const data = { at: now, playing: player.playing(), fine, status: lastStatus };
   if (isTwitch()) data.lat = player.latency();
   else if (player.inAd()) data.status = 'ad';
+  else if (notStarted()) data.playing = false;
   else data.t = player.pos();
   const c = player.clockMs();
   if (c) data.clock = c;
@@ -374,7 +380,7 @@ function onPlayerError(code) {
     150: 'El canal no permite ver este vídeo fuera de YouTube.',
   };
   if (typeof code === 'string') {   // no se pudo descargar el reproductor
-    setNotice(`No se ha podido conectar con ${isTwitch() ? 'Twitch' : 'YouTube'}. Comprueba tu conexión y recarga la página.`);
+    setNotice(`No se ha podido conectar con ${src.kind === 'twitch' ? 'Twitch' : 'YouTube'}. Comprueba tu conexión y recarga la página.`);
     lastStatus = 'error';
     return;
   }
@@ -543,6 +549,7 @@ const STATUS_TEXT = {
   loading: 'Cargando…', starting: 'Arrancando…', buffering: 'Cargando vídeo…', waiting: 'Esperando al anfitrión…',
   'paused-room': 'En pausa: el anfitrión ha parado', 'user-paused': 'En pausa',
   error: 'No se puede reproducir',
+  'tap-play': 'Pulsa reproducir en el vídeo. Después se pondrá en el punto de los demás solo.',
   ad: 'Anuncio de YouTube. Si sale «Saltar», púlsalo. Al acabar, te pondrás en el punto de los demás solo.',
   unreachable: 'No llegas al punto del anfitrión: tu vídeo aún no lo tiene. Pídele que retrase unos segundos.',
 };

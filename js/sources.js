@@ -4,9 +4,12 @@ const TW_HOSTS = ['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'];
 const TW_RESERVED = new Set(['videos', 'directory', 'settings', 'search', 'p', 'downloads', 'jobs', 'turbo', 'subscriptions', 'inventory', 'wallet', 'drops']);
 const YT_ID = /^[\w-]{11}$/;
 
+// Un vídeo grabado de Twitch se guarda como kind «twitch» con id «v:123456» (los canales no pueden llevar «:»).
+export const isTwitchVod = src => !!src && src.kind === 'twitch' && src.id.startsWith('v:');
+
 export function parseSource(raw) {
   let s = (raw || '').trim();
-  if (!s) throw new Error('Pega el enlace del directo.');
+  if (!s) throw new Error('Pega el enlace del directo o del vídeo.');
   if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
   let u;
   try { u = new URL(s); } catch { throw new Error('Eso no parece un enlace. Cópialo de la barra de direcciones de YouTube o Twitch.'); }
@@ -24,7 +27,8 @@ export function parseSource(raw) {
   }
   if (TW_HOSTS.includes(host)) {
     const ch = (parts[0] || '').toLowerCase();
-    if (parts[0] === 'videos') throw new Error('Ese enlace es de un vídeo grabado de Twitch. Por ahora solo funcionan los directos (twitch.tv/nombre-del-canal).');
+    const vod = parts[0] === 'videos' ? parts[1] : ['video', 'v'].includes(parts[1]) ? parts[2] : null;
+    if (/^\d{1,20}$/.test(vod || '')) return { kind: 'twitch', id: `v:${vod}` };
     if (/^[a-z0-9_]{3,25}$/.test(ch) && !TW_RESERVED.has(ch)) return { kind: 'twitch', id: ch };
     throw new Error('No encuentro el canal en ese enlace de Twitch. Debe ser como twitch.tv/nombre-del-canal.');
   }
@@ -33,5 +37,6 @@ export function parseSource(raw) {
 
 export function sourceLabel(src) {
   if (!src) return '';
+  if (isTwitchVod(src)) return 'un vídeo grabado de Twitch';
   return src.kind === 'twitch' ? `el canal de Twitch «${src.id}»` : 'un vídeo de YouTube';
 }
