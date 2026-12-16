@@ -127,7 +127,7 @@ Límites que conviene saber:
 - **Anuncios:** YouTube puede poner anuncios a cada uno al entrar (en las pruebas salieron hasta 3 seguidos). Mientras tanto la página muestra «Anuncio» y no cuenta ese tiempo. Al acabar se sincroniza sola.
 - **Si el anfitrión bloquea el móvil o cambia de pestaña,** la sala sigue sin él, y al volver su vídeo se pone en el punto por el que va la sala. Para parar a todos, el anfitrión tiene que pulsar pausa en el vídeo.
 - **Móviles:** el navegador obliga a empezar sin sonido y para el vídeo al bloquear la pantalla. Al volver, la página lo reanuda y lo pone en su sitio. Si el navegador no lo permite (pasa en iPhone), muestra un botón para tocar.
-- **En móvil se corrige con más margen** que en ordenador (la lectura de la posición es menos estable y cada corrección se nota). Si algo va mal en un dispositivo, añade `&debug` al final de la dirección de la sala: aparece un botón **Copiar diagnóstico** bajo el vídeo.
+- **En móvil se salta menos** que en ordenador, porque cada salto tarda en cargar y se nota. Si algo va mal en un dispositivo, añade `&debug` al final de la dirección de la sala: aparece un botón **Copiar diagnóstico** bajo el vídeo.
 - La precisión depende de que el reproductor informe bien de su posición. Si en algún dispositivo concreto se nota un desfase fijo, para eso está el **ajuste fino**.
 
 ### ¿Por qué Firebase y no Supabase?

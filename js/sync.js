@@ -7,8 +7,8 @@ const FAST = 0.6;                 // desfase a partir del cual se usa la velocid
 const SEEK_NO_RATE = 1.0;         // si cambiar la velocidad no hace efecto, se salta a partir de aquí
 const PROBE_MS = 4000;            // cuánto se observa la velocidad para saber si hace efecto
 
-// En móvil la posición llega con más ruido y cada salto o cambio de velocidad cuesta más:
-// se corrige menos veces y con más margen.
+// En móvil cada salto se nota más (el vídeo tarda en cargar), así que se salta menos.
+// La lectura de la posición en iPhone es estable (±0,01 s medido), así que la velocidad puede afinar.
 export const PROFILES = {
   desktop: {
     seekAbove: 1.5,      // desfase a partir del cual se salta en vez de acelerar
@@ -19,9 +19,9 @@ export const PROFILES = {
     hostDrift: 0.15,     // cuánto se tiene que mover el anfitrión para republicar la sala
   },
   mobile: {
-    seekAbove: 2.5, startFine: 0.35, stopFine: 0.12,
+    seekAbove: 2.5, startFine: 0.15, stopFine: 0.06,
     cooldown: 4000, checkAfter: 3000, leadGain: 0.5, leadMax: 6,
-    samples: 5, hostDrift: 0.6,
+    samples: 3, hostDrift: 0.4,
   },
 };
 

@@ -315,7 +315,7 @@ function setupDebug() {
   const n = (v, d = 2) => (v == null ? '-' : v.toFixed(d));
   setInterval(() => {
     if (!player.ready) return;
-    log.push(`${new Date().toLocaleTimeString('es-ES')} ${amHost() ? 'anf' : mode()} ${player.state()} ${lastStatus} pos=${n(player.pos())} err=${n(ctrl.lastErr)} vel=${ctrl.player.rate()}/${player.realRate()} adelanto=${n(ctrl.lead)}${ctrl.noRate ? ' sin-velocidad' : ''}`);
+    log.push(`${new Date().toLocaleTimeString('es-ES')} ${amHost() ? 'anf' : mode()} ${player.state()} ${lastStatus} pos=${n(player.pos())} err=${n(ctrl.lastErr)} sala=${n(roomPos())} vel=${ctrl.player.rate()}/${player.realRate()} adelanto=${n(ctrl.lead)}${ctrl.noRate ? ' sin-velocidad' : ''}`);
     if (log.length > 301) log.splice(1, 1);
     pre.textContent = log.slice(-6).join('\n');
   }, 1000);
