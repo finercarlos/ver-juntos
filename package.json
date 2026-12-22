@@ -4,7 +4,8 @@
   "description": "Herramientas solo para probar en local (no hacen falta para publicar).",
   "scripts": {
     "emulador": "firebase emulators:start --only database --project demo-ver-juntos",
-    "servidor": "node herramientas/servidor.js"
+    "servidor": "node herramientas/servidor.js",
+    "test": "node --test"
   },
   "devDependencies": {
     "firebase-tools": "^14.0.0"

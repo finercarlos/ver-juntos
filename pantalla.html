@@ -47,6 +47,15 @@
     <p id="stats" class="stats"></p>
   </main>
   <footer class="credit">© 2026 · made by FINER</footer>
-  <script type="module" src="js/screen.js"></script>
+  <script>
+    // Si no llega Firebase o el código de la página, se dice en vez de dejar la pantalla en blanco.
+    function noCarga() {
+      if (window.__vjOk) return;
+      document.getElementById('status').textContent = 'No se ha podido cargar la página. Comprueba la conexión, o si algo bloquea Firebase, y recarga.';
+      document.getElementById('status').className = 'sync-state bad';
+    }
+    setTimeout(noCarga, 12000);
+  </script>
+  <script type="module" src="js/screen.js" onerror="noCarga()"></script>
 </body>
 </html>

@@ -64,10 +64,13 @@ const me = (() => {
 const params = new URLSearchParams(location.search);
 const roomId = (params.get('sala') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
+window.__vjOk = true;   // ya no hace falta el aviso de «no se ha podido cargar» de index.html
 if (!initDb()) {
   fatal('Falta configurar la base de datos', 'Quien ha publicado esta página tiene que poner los datos de Firebase en js/firebase-config.js. Está explicado en el README.');
 } else if (!roomId) {
   showHome();
+} else if (roomId.length !== 8) {
+  fatal('El enlace está incompleto', 'El código de la sala tiene 8 letras y números, y a este le faltan o le sobran. Pide que te lo vuelvan a pasar.');
 } else {
   showJoin();
 }
@@ -125,6 +128,7 @@ function withTimeout(p, ms) {
 // ---------- Sala ----------
 let R = null;            // estado de la sala tal como está en la base de datos
 let conn, player, ctrl, src;
+let timers = [], unwatch = null;
 let fine = parseFloat(store.get('vj.fine', '0')) || 0;
 let manual = null;       // objetivo temporal: { base, at, until, follow? }
 let userPaused = false;  // el usuario ha pausado su vídeo a mano
@@ -152,8 +156,8 @@ function enterRoom(id, source, name) {
 
   conn = new RoomConn(id, me);
   conn.join({ name, t: 0, at: serverNow(), playing: false, fine, status: 'loading' });
-  conn.watch(data => {
-    if (!data) { fatal('La sala se ha cerrado', 'Esta sala ya no existe.'); return; }
+  unwatch = conn.watch(data => {
+    if (!data) { leaveRoom(); fatal('La sala se ha cerrado', 'Esta sala ya no existe.'); return; }
     R = data;
     onRoomChange();
   });
@@ -173,12 +177,25 @@ function enterRoom(id, source, name) {
 
   setupControls();
   updateFine();
-  setInterval(tick, 250);
-  setInterval(publishMe, 1000);
-  setInterval(renderClock, MOBILE ? 250 : 100);
+  timers.push(
+    setInterval(tick, 250),
+    setInterval(publishMe, 1000),
+    setInterval(renderClock, MOBILE ? 250 : 100),
+    setInterval(renderPeople, 1000),
+  );
   if (DEBUG) setupDebug();
-  setInterval(renderPeople, 1000);
   document.addEventListener('visibilitychange', onVisibility);
+}
+
+// Al cerrarse la sala: se para el vídeo y todo lo que se repetía.
+function leaveRoom() {
+  timers.forEach(clearInterval); timers = [];
+  if (unwatch) { unwatch(); unwatch = null; }
+  conn.leave();
+  document.removeEventListener('visibilitychange', onVisibility);
+  document.body.classList.remove('in-room');
+  $('copyLink').hidden = true;
+  if (player) player.destroy();
 }
 
 function copyLink() {
@@ -319,12 +336,12 @@ function setupDebug() {
     navigator.clipboard.writeText(log.join('\n')).then(() => toast('Diagnóstico copiado'), () => toast('No se ha podido copiar'));
   };
   const n = (v, d = 2) => (v == null ? '-' : v.toFixed(d));
-  setInterval(() => {
+  timers.push(setInterval(() => {
     if (!player.ready) return;
     log.push(`${new Date().toLocaleTimeString('es-ES')} ${amHost() ? 'anf' : mode()} ${player.state()} ${lastStatus} pos=${n(player.pos())} err=${n(ctrl.lastErr)} sala=${n(roomPos())} vel=${ctrl.player.rate()}/${player.realRate()} adelanto=${n(ctrl.lead)}${ctrl.noRate ? ' sin-velocidad' : ''}`);
     if (log.length > 301) log.splice(1, 1);
     pre.textContent = log.slice(-6).join('\n');
-  }, 1000);
+  }, 1000));
 }
 
 // ---------- Cambios en la sala ----------

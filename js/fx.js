@@ -2,7 +2,7 @@
 // Si Motion no carga o el sistema pide «reducir movimiento», no se anima nada
 // y la página funciona igual que antes.
 
-const MOTION_URL = 'https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm';
+const MOTION_URL = '../vendor/motion-animate-15.0.2.mjs';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let M = null;
 const ready = import(MOTION_URL).then(m => (M = m)).catch(() => null);

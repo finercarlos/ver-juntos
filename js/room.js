@@ -77,9 +77,11 @@ export class RoomConn {
       await set(mref, { ...this.member, joinedAt: this.member.joinedAt || serverTimestamp() });
     });
   }
+  leave() { this.member = null; }
   watch(cb) { return onValue(ref(db, this.base), s => cb(s.val())); }
   updateMe(patch) {
-    if (this.member) Object.assign(this.member, patch);
+    if (!this.member) return Promise.resolve();
+    Object.assign(this.member, patch);
     return update(ref(db, `${this.base}/members/${this.me}`), patch).catch(() => {});
   }
   setRef(r) { return set(ref(db, `${this.base}/ref`), { ...r, by: this.me }).catch(() => {}); }

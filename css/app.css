@@ -101,7 +101,7 @@ svg .fill { fill: currentColor; stroke: none; }
 
 /* Portada y pantallas simples */
 .screen.narrow { max-width: 520px; margin: 0 auto; padding: 12vh 24px 48px; }
-h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; margin: 0 0 14px; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; margin: 0 0 14px; text-wrap: balance; }
 .lead { font-size: 19px; color: var(--text-2); margin: 0 0 36px; }
 .form { display: grid; gap: 18px; }
 .form label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: var(--text-2); }

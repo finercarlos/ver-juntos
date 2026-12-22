@@ -11,6 +11,7 @@ const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const params = new URLSearchParams(location.search);
 const roomId = (params.get('p') || '').replace(/[^a-z0-9]/g, '');
 
+window.__vjOk = true;
 if (!initDb()) say('Falta configurar la base de datos', 'bad');
 else (roomId ? viewer : host)();
 

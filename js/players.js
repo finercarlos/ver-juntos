@@ -61,12 +61,14 @@ export class YouTubePlayer {
   muted() { return this.ready ? this.p.isMuted() : true; }
   unmute() { if (this.ready) { this.p.unMute(); if (this.p.getVolume() === 0) this.p.setVolume(50); } }
   latency() { return null; }
+  destroy() { this.ready = false; try { this.p.destroy(); } catch {} }
 }
 
 export class TwitchPlayer {
   // `id` es el canal (directo) o «v:123456» (vídeo grabado, que sí permite elegir el segundo).
   constructor(el, id, { onReady, onState, onError } = {}) {
     this.kind = 'twitch';
+    this.el = typeof el === 'string' ? document.getElementById(el) : el;
     this.vod = id.startsWith('v:');
     this.canSeek = this.vod;
     this.noRate = true;       // el reproductor de Twitch no deja cambiar la velocidad
@@ -84,7 +86,7 @@ export class TwitchPlayer {
         const P = Twitch.Player;
         this.p.addEventListener(P.READY, () => {
           this.ready = true;
-          if (this.vod) setInterval(() => this.pos(), 100);   // para pillar cada actualización en cuanto llega
+          if (this.vod) this._poll = setInterval(() => this.pos(), 100);   // para pillar cada actualización en cuanto llega
           onReady && onReady();
         });
         const set = s => () => { this._state = s; onState && onState(s); };
@@ -123,6 +125,11 @@ export class TwitchPlayer {
   latency() {
     if (!this.ready) return null;
     try { const v = this.p.getPlaybackStats().hlsLatencyBroadcaster; return v > 0 ? v : null; } catch { return null; }
+  }
+  destroy() {   // Twitch no tiene «destroy»: se pausa y se quita su marco
+    clearInterval(this._poll);
+    try { this.p.pause(); } catch {}
+    this.ready = false; this.el.replaceChildren();
   }
   goLive() { if (this.ready) { this.p.setChannel(this.channel); this.p.play(); } }
 }

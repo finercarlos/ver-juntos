@@ -120,7 +120,8 @@ Antes de construir la página se comprobó con un directo real (resultados en [`
 
 Límites que conviene saber:
 
-- **Vídeos grabados** (YouTube y Twitch, `twitch.tv/videos/…`): se sincronizan con los mismos modos y botones. Twitch no deja cambiar la velocidad, así que ahí se corrige solo con saltos y el desfase puede llegar a 1 s. En móvil hay que pulsar reproducir en el vídeo para que arranque.\n- **Los directos de Twitch no se pueden sincronizar al segundo.** Su reproductor oficial no deja elegir el punto de un directo, y al pausar y reanudar vuelve solo al directo. La página muestra cuánto retraso lleva cada uno respecto al streamer y un botón **Ir al directo**. Normalmente quedáis a 1–3 s unos de otros. El día de las pruebas Twitch no respondía desde la red de este equipo, así que la sala de Twitch solo se ha probado hasta donde se pudo (la interfaz y el mensaje de error).
+- **Vídeos grabados** (YouTube y Twitch, `twitch.tv/videos/…`): se sincronizan con los mismos modos y botones. Twitch no deja cambiar la velocidad, así que ahí se corrige solo con saltos y el desfase puede llegar a 1 s. En móvil hay que pulsar reproducir en el vídeo para que arranque.
+- **Los directos de Twitch no se pueden sincronizar al segundo.** Su reproductor oficial no deja elegir el punto de un directo, y al pausar y reanudar vuelve solo al directo. La página muestra cuánto retraso lleva cada uno respecto al streamer y un botón **Ir al directo**. Normalmente quedáis a 1–3 s unos de otros. El día de las pruebas Twitch no respondía desde la red de este equipo, así que la sala de Twitch solo se ha probado hasta donde se pudo (la interfaz y el mensaje de error).
 - **No se puede ir por delante del directo.** Si alguien entra más tarde, su vídeo suele empezar más cerca del directo que el de los demás, y la página lo retrasa. Al revés (adelantarse más allá de lo emitido) es imposible, y la página lo avisa.
 - **Directos sin «rebobinar».** Algunos canales desactivan volver atrás en sus directos. Ahí los saltos hacia atrás no funcionan.
 - **Algunos vídeos no se pueden insertar** en otras páginas porque su dueño lo prohíbe. La página lo avisa.
@@ -178,6 +179,8 @@ Estructura:
 | `js/players.js` | Reproductores oficiales de YouTube y Twitch con una interfaz común |
 | `js/room.js` | Conexión con Firebase (sala, miembros, hora del servidor) |
 | `js/sources.js` | Lectura de enlaces de YouTube y Twitch |
+| `vendor/` | Motion (solo `animate`), guardado aquí para no depender de otra web |
+| `tests/` | Pruebas de la sincronización y de los enlaces: `npm test` |
 | `database.rules.json` | Reglas de seguridad de la base de datos |
 | `prototipo/` | Pruebas de medición previas y sus resultados |
 
