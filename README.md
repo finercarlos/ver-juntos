@@ -81,7 +81,7 @@ Las reglas deciden qué se puede hacer en la base de datos: impiden que alguien 
 ### Paso 6. Probarla
 
 1. Abre esa dirección, pega el enlace de un directo de YouTube, escribe tu nombre y pulsa **Crear sala**.
-2. Pulsa **Copiar enlace** (arriba a la derecha) y ábrelo en otro dispositivo o pásalo por Discord.
+2. Pulsa **Copiar enlace** (arriba a la derecha) y ábrelo en otro dispositivo o pásalo por Discord. En el móvil el botón es **Invitar** y abre el menú de compartir.
 
 Si al abrir la página sale «Falta configurar la base de datos», revisa el paso 4: el archivo `js/firebase-config.js` todavía tiene los valores de ejemplo.
 
@@ -179,6 +179,7 @@ Estructura:
 | `js/players.js` | Reproductores oficiales de YouTube y Twitch con una interfaz común |
 | `js/room.js` | Conexión con Firebase (sala, miembros, hora del servidor) |
 | `js/sources.js` | Lectura de enlaces de YouTube y Twitch |
+| `js/reactions.js` | Reacciones con emojis: viajan en el campo `status`, así que no hay que cambiar las reglas de Firebase |
 | `vendor/` | Motion (solo `animate`), guardado aquí para no depender de otra web |
 | `tests/` | Pruebas de la sincronización y de los enlaces: `npm test` |
 | `database.rules.json` | Reglas de seguridad de la base de datos |

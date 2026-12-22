@@ -36,7 +36,7 @@
     <div class="bar-actions">
       <button id="copyLink" class="btn-plain" aria-label="Copiar enlace de la sala" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
-        <span>Copiar enlace</span>
+        <span id="copyLinkTxt">Copiar enlace</span>
       </button>
       <button id="themeBtn" class="btn-icon" aria-label="Tema">
         <svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fill"/></svg>
@@ -90,6 +90,7 @@
         <button id="tapOverlay" class="tap-overlay" hidden>
           <span class="tap-pill">Toca para seguir viendo sincronizado</span>
         </button>
+        <div id="floats" class="floats" aria-hidden="true"></div>
       </div>
 
       <div class="status">
@@ -98,6 +99,10 @@
           <div id="clockSub" class="clock-sub"></div>
         </div>
         <div id="syncState" class="sync-state"></div>
+      </div>
+
+      <div id="reactions" class="reactions" role="group" aria-label="Reaccionar">
+        <button aria-label="Fuego">🔥</button><button aria-label="Risa">😂</button><button aria-label="Sorpresa">😱</button><button aria-label="Aplauso">👏</button><button aria-label="Corazón">❤️</button><button aria-label="Gol">⚽</button>
       </div>
 
       <div id="soundHint" class="notice" hidden>

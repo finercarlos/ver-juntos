@@ -3,6 +3,7 @@ import { YouTubePlayer, TwitchPlayer } from './players.js';
 import { Controller, PROFILES, predict, median, parseTime, formatTime, formatDelta, SYNC_OK } from './sync.js';
 import { initDb, serverNow, newRoomId, createRoom, getRoomSource, RoomConn, onConnectedChange } from './room.js';
 import { fx } from './fx.js';
+import { EMOJIS, packReaction, unpackReaction } from './reactions.js';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -12,6 +13,7 @@ const store = {
 
 const MOBILE = matchMedia('(pointer: coarse)').matches;
 const PROFILE = MOBILE ? PROFILES.mobile : PROFILES.desktop;
+const CAN_SHARE = MOBILE && !!navigator.share;
 const DEBUG = new URLSearchParams(location.search).has('debug');
 
 // ---------- Tema ----------
@@ -152,6 +154,7 @@ function enterRoom(id, source, name) {
   document.body.classList.add('in-room');
   $('copyLink').hidden = false;
   $('copyLink').onclick = copyLink;
+  if (CAN_SHARE) { $('copyLinkTxt').textContent = 'Invitar'; $('copyLink').setAttribute('aria-label', 'Invitar a la sala'); }
   document.body.classList.toggle('is-twitch', isTwitch());
 
   conn = new RoomConn(id, me);
@@ -160,6 +163,7 @@ function enterRoom(id, source, name) {
     if (!data) { leaveRoom(); fatal('La sala se ha cerrado', 'Esta sala ya no existe.'); return; }
     R = data;
     onRoomChange();
+    readReactions();
   });
   onConnectedChange(ok => {
     connectedNow = ok;
@@ -176,6 +180,7 @@ function enterRoom(id, source, name) {
   window.__vj = { get player() { return player; }, get R() { return R; }, roomPos, me, get ctrl() { return ctrl; }, get status() { return lastStatus; } };
 
   setupControls();
+  setupReactions();
   updateFine();
   timers.push(
     setInterval(tick, 250),
@@ -201,8 +206,53 @@ function leaveRoom() {
 function copyLink() {
   const url = `${location.origin}${location.pathname}?sala=${conn.id}`;
   const done = () => toast('Enlace copiado. Pégalo en Discord.');
+  // En el móvil se abre el menú de compartir; si se cierra sin elegir, no pasa nada.
+  if (CAN_SHARE) {
+    navigator.share({ title: 'Ver juntos', text: 'Entra a verlo conmigo, todos en el mismo segundo:', url }).catch(e => { if (e.name !== 'AbortError') prompt('Copia este enlace:', url); });
+    return;
+  }
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => prompt('Copia este enlace:', url));
   else prompt('Copia este enlace:', url);
+}
+
+// ---------- Reacciones ----------
+let reactN = 0, reactUntil = 0;
+const reactSeen = new Map();   // última reacción vista de cada persona
+let reactReady = false;
+function setupReactions() {
+  let last = 0;
+  $('reactions').querySelectorAll('button').forEach((b, i) => {
+    b.onclick = () => {
+      const now = Date.now();
+      if (now - last < 250) return;
+      last = now; reactUntil = now + 1500;
+      reactN = (reactN + 1) % 100;
+      conn.updateMe({ status: packReaction(i, reactN) });
+      floatEmoji(EMOJIS[i], '');
+      fx.ping(b);
+    };
+  });
+}
+function readReactions() {
+  for (const [id, m] of Object.entries(members())) {
+    const r = unpackReaction(m.status);
+    if (!r || reactSeen.get(id) === m.status) continue;
+    reactSeen.set(id, m.status);
+    if (reactReady && id !== me) floatEmoji(r, m.name);   // las que ya estaban al entrar no se repiten
+  }
+  reactReady = true;
+}
+function floatEmoji(emoji, name) {
+  const box = $('floats');
+  if (document.hidden || box.childElementCount > 24) return;
+  const el = document.createElement('div');
+  el.className = 'float';
+  el.style.left = 8 + Math.random() * 76 + '%';
+  el.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px');
+  const e = document.createElement('span'); e.textContent = emoji; el.append(e);
+  if (name) { const n = document.createElement('small'); n.textContent = name; el.append(n); }
+  box.append(el);
+  setTimeout(() => el.remove(), 2600);
 }
 
 // ---------- Posiciones ----------
@@ -321,6 +371,7 @@ function publishMe() {
   else data.t = player.pos();
   const c = player.clockMs();
   if (c) data.clock = c;
+  if (Date.now() < reactUntil) delete data.status;   // no pisar una reacción recién enviada
   conn.updateMe(data);
 }
 

@@ -203,6 +203,25 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.025
   70%, 100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--ok) 0%, transparent); }
 }
 
+/* Reacciones: botones bajo el reloj y emojis que suben por encima del vídeo. */
+.reactions { display: flex; gap: 8px; margin-top: 14px; }
+.reactions button {
+  width: 46px; height: 44px; border: 0; border-radius: 12px; background: var(--fill); font-size: 22px; line-height: 1;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.reactions button:hover { background: var(--fill-2); }
+.reactions button:active { transform: scale(.88); }
+.floats { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.float { position: absolute; bottom: 6%; display: grid; justify-items: center; gap: 2px; animation: vj-float 2.5s cubic-bezier(.2, .7, .4, 1) both; }
+.float span { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; }
+.float small { padding: 1px 8px; border-radius: 980px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; font-weight: 600; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes vj-float {
+  0% { opacity: 0; transform: translateY(20px) scale(.5); }
+  14% { opacity: 1; transform: translateY(0) scale(1.12); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -190px) scale(1); }
+}
+
 .debug { margin-top: 14px; }
 .debug pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--text-2); }
 
